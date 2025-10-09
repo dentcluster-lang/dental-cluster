@@ -3,6 +3,7 @@ import './App.css';
 import { auth } from './services/firebase';
 import { loginUser, registerUser, logoutUser } from './services/auth';
 import { onAuthStateChanged } from 'firebase/auth';
+import * as dbService from './services/database';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -17,25 +18,63 @@ function App() {
   });
   const [message, setMessage] = useState('');
   
-  // 전역 상태 - 업체 목록
-  const [companies, setCompanies] = useState([
-    { id: 1, name: '서울치과기공소', email: 'seoul@dental.com', status: '연결됨' },
-    { id: 2, name: '강남덴탈랩', email: 'gangnam@dental.com', status: '연결됨' }
-  ]);
-  
-  // 전역 상태 - 의뢰서 목록
-  const [orders, setOrders] = useState([
-    { id: 1, patientName: '김철수', date: '2025-01-15', status: '진행중', type: 'sent', receiverCompany: '서울치과기공소' },
-    { id: 2, patientName: '이영희', date: '2025-01-20', status: '완료', type: 'received', receiverCompany: '강남덴탈랩' },
-  ]);
+  // 전역 상태 - Firestore에서 가져올 데이터
+  const [companies, setCompanies] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [dataLoading, setDataLoading] = useState(false);
 
+  // Firebase Auth 상태 감지
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
+      
+      // 로그인한 경우 데이터 로드
+      if (user) {
+        loadUserData(user.uid);
+        setupRealtimeListeners(user.uid);
+      }
     });
     return unsubscribe;
   }, []);
+  
+  // 초기 데이터 로드
+  const loadUserData = async (userId) => {
+    setDataLoading(true);
+    
+    // 업체 목록 로드
+    const companiesResult = await dbService.getCompanies(userId);
+    if (companiesResult.success) {
+      setCompanies(companiesResult.companies);
+    }
+    
+    // 의뢰서 목록 로드
+    const ordersResult = await dbService.getOrders(userId);
+    if (ordersResult.success) {
+      setOrders(ordersResult.orders);
+    }
+    
+    setDataLoading(false);
+  };
+  
+  // 실시간 업데이트 설정
+  const setupRealtimeListeners = (userId) => {
+    // 업체 실시간 업데이트
+    const unsubscribeCompanies = dbService.subscribeToCompanies(userId, (updatedCompanies) => {
+      setCompanies(updatedCompanies);
+    });
+    
+    // 의뢰서 실시간 업데이트
+    const unsubscribeOrders = dbService.subscribeToOrders(userId, (updatedOrders) => {
+      setOrders(updatedOrders);
+    });
+    
+    // 클린업 함수
+    return () => {
+      unsubscribeCompanies();
+      unsubscribeOrders();
+    };
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -60,43 +99,69 @@ function App() {
   const handleLogout = async () => {
     await logoutUser();
     setCurrentView('calendar');
+    setCompanies([]);
+    setOrders([]);
   };
   
-  // 업체 추가 함수
-  const addCompany = (email, name) => {
+  // 업체 추가 함수 - Firestore 연동
+  const addCompany = async (email, name) => {
     const newCompany = {
-      id: Date.now(),
       name: name || email.split('@')[0] + ' 치과',
       email: email,
+      userId: user.uid,
       status: '대기중'
     };
-    setCompanies([...companies, newCompany]);
     
-    // 3초 후 자동으로 "연결됨"으로 변경 (시뮬레이션)
-    setTimeout(() => {
-      setCompanies(prev => prev.map(c => 
-        c.id === newCompany.id ? {...c, status: '연결됨'} : c
-      ));
-    }, 3000);
+    const result = await dbService.addCompany(newCompany);
+    
+    if (result.success) {
+      // 3초 후 자동으로 "연결됨"으로 변경
+      setTimeout(async () => {
+        await dbService.updateCompanyStatus(result.id, '연결됨');
+      }, 3000);
+      
+      alert('업체 추가 요청을 보냈습니다. 승인 대기중입니다.');
+    } else {
+      alert('업체 추가 실패: ' + result.error);
+    }
   };
   
-  // 업체 삭제 함수
-  const deleteCompany = (id) => {
-    setCompanies(companies.filter(c => c.id !== id));
+  // 업체 삭제 함수 - Firestore 연동
+  const deleteCompany = async (id) => {
+    const result = await dbService.deleteCompany(id);
+    if (!result.success) {
+      alert('업체 삭제 실패: ' + result.error);
+    }
   };
   
-  // 의뢰서 추가 함수
-  const addOrder = (orderData) => {
+  // 의뢰서 추가 함수 - Firestore 연동
+  const addOrder = async (orderData) => {
     const newOrder = {
-      id: Date.now(),
       ...orderData,
-      date: new Date().toISOString().split('T')[0],
+      userId: user.uid,
+      type: 'sent',
       status: '진행중',
-      type: 'sent'
+      date: new Date().toISOString().split('T')[0]
     };
-    setOrders([...orders, newOrder]);
-    alert('의뢰서가 성공적으로 발송되었습니다!');
-    setCurrentView('order-list');
+    
+    const result = await dbService.addOrder(newOrder);
+    
+    if (result.success) {
+      alert('의뢰서가 성공적으로 발송되었습니다!');
+      setCurrentView('order-list');
+    } else {
+      alert('의뢰서 발송 실패: ' + result.error);
+    }
+  };
+  
+  // 의뢰서 삭제 함수 - Firestore 연동
+  const deleteOrder = async (id) => {
+    if (window.confirm('정말 이 의뢰서를 삭제하시겠습니까?')) {
+      const result = await dbService.deleteOrder(id);
+      if (!result.success) {
+        alert('의뢰서 삭제 실패: ' + result.error);
+      }
+    }
   };
 
   if (loading) {
@@ -393,12 +458,18 @@ function App() {
               fontSize: '14px'
             }}>
               <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>📊 현황</div>
-              <div style={{ color: '#6b7280' }}>
-                연결된 업체: {companies.filter(c => c.status === '연결됨').length}개
-              </div>
-              <div style={{ color: '#6b7280' }}>
-                진행중 의뢰서: {orders.filter(o => o.status === '진행중').length}건
-              </div>
+              {dataLoading ? (
+                <div style={{ color: '#6b7280' }}>데이터 로딩중...</div>
+              ) : (
+                <>
+                  <div style={{ color: '#6b7280' }}>
+                    연결된 업체: {companies.filter(c => c.status === '연결됨').length}개
+                  </div>
+                  <div style={{ color: '#6b7280' }}>
+                    진행중 의뢰서: {orders.filter(o => o.status === '진행중').length}건
+                  </div>
+                </>
+              )}
             </div>
           </aside>
         )}
@@ -407,7 +478,7 @@ function App() {
         <main style={{ flex: 1, padding: '24px' }}>
           {currentView === 'calendar' && <CalendarView orders={orders} />}
           {currentView === 'create-order' && <CreateOrderView companies={companies} addOrder={addOrder} />}
-          {currentView === 'order-list' && <OrderListView orders={orders} />}
+          {currentView === 'order-list' && <OrderListView orders={orders} deleteOrder={deleteOrder} />}
           {currentView === 'shopping' && <ShoppingView />}
           {currentView === 'company' && <CompanyView companies={companies} addCompany={addCompany} deleteCompany={deleteCompany} />}
         </main>
@@ -426,7 +497,7 @@ function CalendarView({ orders }) {
   // 날짜별 의뢰서 그룹화
   const getOrdersForDate = (day) => {
     const dateStr = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    return orders.filter(order => order.date === dateStr);
+    return orders.filter(order => order.date === dateStr || order.deliveryDate === dateStr);
   };
   
   return (
@@ -496,7 +567,7 @@ function CalendarView({ orders }) {
   );
 }
 
-// 의뢰서 작성 컴포넌트 - 업체 선택 기능 추가
+// 의뢰서 작성 컴포넌트
 function CreateOrderView({ companies, addOrder }) {
   const [orderData, setOrderData] = useState({
     patientName: '',
@@ -669,7 +740,7 @@ function CreateOrderView({ companies, addOrder }) {
           }}>
             <p>📁 X-ray, 스캔 파일 등을 업로드하세요</p>
             <p style={{ color: '#6b7280', fontSize: '14px', marginTop: '8px' }}>
-              PDF, JPG, PNG, STL (최대 50MB)
+              PDF, JPG, PNG, STL (최대 50MB) - 파일 업로드 기능 준비중
             </p>
           </div>
         </div>
@@ -714,8 +785,8 @@ function CreateOrderView({ companies, addOrder }) {
   );
 }
 
-// 의뢰서 목록 컴포넌트 - 업데이트
-function OrderListView({ orders }) {
+// 의뢰서 목록 컴포넌트
+function OrderListView({ orders, deleteOrder }) {
   const [activeTab, setActiveTab] = useState('sent');
   
   return (
@@ -785,7 +856,7 @@ function OrderListView({ orders }) {
                   {order.patientName}
                 </h3>
                 <p style={{ color: '#6b7280', fontSize: '14px' }}>
-                  업체: {order.receiverCompany} | 의뢰일: {order.date}
+                  업체: {order.receiverCompany} | 의뢰일: {order.date || order.deliveryDate}
                 </p>
                 <span style={{
                   display: 'inline-block',
@@ -812,15 +883,18 @@ function OrderListView({ orders }) {
                 }}>
                   상세보기
                 </button>
-                <button style={{
-                  padding: '8px 16px',
-                  background: '#ef4444',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
-                  fontSize: '14px'
-                }}>
+                <button 
+                  onClick={() => deleteOrder(order.id)}
+                  style={{
+                    padding: '8px 16px',
+                    background: '#ef4444',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    fontSize: '14px'
+                  }}
+                >
                   삭제
                 </button>
               </div>
@@ -914,7 +988,7 @@ function ShoppingView() {
   );
 }
 
-// 업체 관리 컴포넌트 - 실제 추가/삭제 기능
+// 업체 관리 컴포넌트
 function CompanyView({ companies, addCompany, deleteCompany }) {
   const [newCompanyEmail, setNewCompanyEmail] = useState('');
   
@@ -931,7 +1005,6 @@ function CompanyView({ companies, addCompany, deleteCompany }) {
     
     addCompany(newCompanyEmail);
     setNewCompanyEmail('');
-    alert('업체 추가 요청을 보냈습니다. 승인 대기중입니다.');
   };
   
   return (
