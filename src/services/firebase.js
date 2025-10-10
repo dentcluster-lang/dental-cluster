@@ -4,22 +4,17 @@ import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
 const firebaseConfig = {
-  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
-  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.REACT_APP_FIREBASE_APP_ID,
-  measurementId: process.env.REACT_APP_FIREBASE_MEASUREMENT_ID
+  apiKey: "AIzaSyCgFLQrTJEqhjCCozrjMyqxSuwabK2hjoQ",
+  authDomain: "dental-cluster-50c71.firebaseapp.com",
+  projectId: "dental-cluster-50c71",
+  storageBucket: "dental-cluster-50c71.firebasestorage.app",
+  messagingSenderId: "681136146015",
+  appId: "1:681136146015:web:14d193f60d4dd400643dea",
+  measurementId: "G-0XD9HY6N0T"
 };
 
 const app = initializeApp(firebaseConfig);
-
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
-
-console.log('Firebase 초기화 성공!');
-console.log('프로젝트 ID:', firebaseConfig.projectId);
-
 export default app;
