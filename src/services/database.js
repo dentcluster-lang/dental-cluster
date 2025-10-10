@@ -152,3 +152,19 @@ export default {
   subscribeToLabOrders,
   generateMonthlyStatement
 };
+
+// 주문 상태 업데이트
+export const updateOrderStatus = async (orderId, newStatus) => {
+  try {
+    const orderRef = doc(db, 'labOrders', orderId);
+    await updateDoc(orderRef, {
+      status: newStatus,
+      [`${newStatus}At`]: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('Error updating order status:', error);
+    return { success: false, error: error.message };
+  }
+};

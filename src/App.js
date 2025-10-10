@@ -15,7 +15,8 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Labs from './pages/Labs';
 import Statements from './pages/Statements';
-import LabOrders from './pages/LabOrders';
+import Tracking from "./pages/Tracking";
+import Settings from "./pages/Settings";import LabOrders from './pages/LabOrders';
 import StableLabOrderForm from './components/lab/StableLabOrderForm';
 
 // 부드러운 색상의 테마
@@ -277,8 +278,8 @@ function App() {
             <Route path="lab-orders" element={<LabOrders />} />
             <Route path="labs" element={<Labs />} />
             <Route path="statements" element={<Statements />} />
-            <Route path="tracking" element={<div>Tracking Page</div>} />
-            <Route path="settings" element={<div>Settings Page</div>} />
+            <Route path="tracking" element={<Tracking />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="profile" element={<div>Profile Page</div>} />
           </Route>
         </Routes>
