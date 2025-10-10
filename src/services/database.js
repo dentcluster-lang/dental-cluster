@@ -1,8 +1,8 @@
 import {
   collection,
   doc,
-  // setDoc, //사용하지 않음
-  // getDoc, //사용하지 않음
+  // setDoc,
+  // getDoc,
   getDocs,
   updateDoc,
   deleteDoc,
@@ -11,194 +11,214 @@ import {
   orderBy,
   onSnapshot,
   serverTimestamp,
-  addDoc
+  addDoc,
+  limit,
+  startAfter
 } from 'firebase/firestore';
 import { db } from './firebase';
 
-// ============ 업체 관리 ============
-
-// 업체 추가
-export const addCompany = async (companyData) => {
+// ============ 사용자 관리 ============
+export const createUser = async (userId, userData) => {
   try {
-    const docRef = await addDoc(collection(db, 'companies'), {
-      ...companyData,
+    const userRef = doc(db, 'users', userId);
+    await addDoc(userRef, {
+      ...userData,
       createdAt: serverTimestamp(),
-      status: '대기중'
-    });
-    console.log('업체 추가 성공:', docRef.id);
-    return { success: true, id: docRef.id };
-  } catch (error) {
-    console.error('업체 추가 실패:', error);
-    return { success: false, error: error.message };
-  }
-};
-
-// 업체 목록 가져오기
-export const getCompanies = async (userId) => {
-  try {
-    const q = query(
-      collection(db, 'companies'),
-      where('userId', '==', userId),
-      orderBy('createdAt', 'desc')
-    );
-    const querySnapshot = await getDocs(q);
-    const companies = [];
-    querySnapshot.forEach((doc) => {
-      companies.push({ id: doc.id, ...doc.data() });
-    });
-    return { success: true, companies };
-  } catch (error) {
-    console.error('업체 목록 가져오기 실패:', error);
-    // orderBy 에러 시 인덱스 없이 다시 시도
-    try {
-      const q = query(
-        collection(db, 'companies'),
-        where('userId', '==', userId)
-      );
-      const querySnapshot = await getDocs(q);
-      const companies = [];
-      querySnapshot.forEach((doc) => {
-        companies.push({ id: doc.id, ...doc.data() });
-      });
-      return { success: true, companies };
-    } catch (error2) {
-      return { success: false, error: error2.message, companies: [] };
-    }
-  }
-};
-
-// 업체 삭제
-export const deleteCompany = async (companyId) => {
-  try {
-    await deleteDoc(doc(db, 'companies', companyId));
-    console.log('업체 삭제 성공');
-    return { success: true };
-  } catch (error) {
-    console.error('업체 삭제 실패:', error);
-    return { success: false, error: error.message };
-  }
-};
-
-// 업체 상태 업데이트
-export const updateCompanyStatus = async (companyId, status) => {
-  try {
-    await updateDoc(doc(db, 'companies', companyId), {
-      status: status,
       updatedAt: serverTimestamp()
     });
-    return { success: true };
+    return { success: true, userId };
   } catch (error) {
-    console.error('업체 상태 업데이트 실패:', error);
+    console.error('Error creating user:', error);
     return { success: false, error: error.message };
   }
 };
 
-// ============ 의뢰서 관리 ============
+// ============ 기공 의뢰서 관리 ============
 
-// 의뢰서 추가
-export const addOrder = async (orderData) => {
+// 의뢰서 생성
+export const createLabOrder = async (orderData) => {
   try {
-    const docRef = await addDoc(collection(db, 'orders'), {
+    const ordersRef = collection(db, 'labOrders');
+    const docRef = await addDoc(ordersRef, {
       ...orderData,
+      status: 'pending', // pending, accepted, inProgress, completed, cancelled
       createdAt: serverTimestamp(),
-      status: '진행중'
+      updatedAt: serverTimestamp()
     });
-    console.log('의뢰서 추가 성공:', docRef.id);
-    return { success: true, id: docRef.id };
+    return { success: true, orderId: docRef.id };
   } catch (error) {
-    console.error('의뢰서 추가 실패:', error);
+    console.error('Error creating lab order:', error);
     return { success: false, error: error.message };
   }
 };
 
-// 의뢰서 목록 가져오기
-export const getOrders = async (userId) => {
+// 의뢰서 목록 조회
+export const getLabOrders = async (clinicId = null, labId = null, statusFilter = null) => {
   try {
-    const q = query(
-      collection(db, 'orders'),
-      where('userId', '==', userId),
-      orderBy('createdAt', 'desc')
-    );
+    let q = collection(db, 'labOrders');
+    const constraints = [];
+    
+    if (clinicId) {
+      constraints.push(where('clinicId', '==', clinicId));
+    }
+    if (labId) {
+      constraints.push(where('labId', '==', labId));
+    }
+    if (statusFilter) {
+      constraints.push(where('status', '==', statusFilter));
+    }
+    constraints.push(orderBy('createdAt', 'desc'));
+    
+    q = query(q, ...constraints);
     const querySnapshot = await getDocs(q);
+    
     const orders = [];
     querySnapshot.forEach((doc) => {
       orders.push({ id: doc.id, ...doc.data() });
     });
+    
     return { success: true, orders };
   } catch (error) {
-    console.error('의뢰서 목록 가져오기 실패:', error);
-    // orderBy 에러 시 인덱스 없이 다시 시도
-    try {
-      const q = query(
-        collection(db, 'orders'),
-        where('userId', '==', userId)
-      );
-      const querySnapshot = await getDocs(q);
-      const orders = [];
-      querySnapshot.forEach((doc) => {
-        orders.push({ id: doc.id, ...doc.data() });
-      });
-      return { success: true, orders };
-    } catch (error2) {
-      return { success: false, error: error2.message, orders: [] };
-    }
-  }
-};
-
-// 의뢰서 삭제
-export const deleteOrder = async (orderId) => {
-  try {
-    await deleteDoc(doc(db, 'orders', orderId));
-    console.log('의뢰서 삭제 성공');
-    return { success: true };
-  } catch (error) {
-    console.error('의뢰서 삭제 실패:', error);
+    console.error('Error getting lab orders:', error);
     return { success: false, error: error.message };
   }
 };
 
-// ============ 실시간 업데이트 ============
-
-// 업체 실시간 리스너
-export const subscribeToCompanies = (userId, callback) => {
-  const q = query(
-    collection(db, 'companies'),
-    where('userId', '==', userId)
-  );
-  
-  return onSnapshot(q, (querySnapshot) => {
-    const companies = [];
-    querySnapshot.forEach((doc) => {
-      companies.push({ id: doc.id, ...doc.data() });
+// 의뢰서 상태 업데이트
+export const updateOrderStatus = async (orderId, status, note = '') => {
+  try {
+    const orderRef = doc(db, 'labOrders', orderId);
+    await updateDoc(orderRef, {
+      status,
+      statusNote: note,
+      updatedAt: serverTimestamp()
     });
-    callback(companies);
-  }, (error) => {
-    console.error('업체 실시간 업데이트 에러:', error);
-    callback([]);
-  });
+    return { success: true };
+  } catch (error) {
+    console.error('Error updating order status:', error);
+    return { success: false, error: error.message };
+  }
 };
 
-// 의뢰서 실시간 리스너
-export const subscribeToOrders = (userId, callback) => {
-  const q = query(
-    collection(db, 'orders'),
-    where('userId', '==', userId)
-  );
+// 의뢰서 삭제
+export const deleteLabOrder = async (orderId) => {
+  try {
+    await deleteDoc(doc(db, 'labOrders', orderId));
+    return { success: true };
+  } catch (error) {
+    console.error('Error deleting lab order:', error);
+    return { success: false, error: error.message };
+  }
+};
+
+// 실시간 의뢰서 구독
+export const subscribeToLabOrders = (callback, clinicId = null) => {
+  let q = collection(db, 'labOrders');
+  
+  if (clinicId) {
+    q = query(q, where('clinicId', '==', clinicId), orderBy('createdAt', 'desc'));
+  } else {
+    q = query(q, orderBy('createdAt', 'desc'));
+  }
   
   return onSnapshot(q, (querySnapshot) => {
     const orders = [];
     querySnapshot.forEach((doc) => {
-      const data = doc.data();
-      orders.push({ 
-        id: doc.id, 
-        ...data,
-        // Firestore Timestamp를 일반 날짜 문자열로 변환
-        date: data.deliveryDate || data.date || new Date().toISOString().split('T')[0]
-      });
+      orders.push({ id: doc.id, ...doc.data() });
     });
     callback(orders);
-  }, (error) => {
-    console.error('의뢰서 실시간 업데이트 에러:', error);
-    callback([]);
   });
+};
+
+// ============ 거래명세서 관리 ============
+
+// 월별 거래명세서 생성
+export const generateMonthlyStatement = async (clinicId, labId, year, month) => {
+  try {
+    const startDate = new Date(year, month - 1, 1);
+    const endDate = new Date(year, month, 0);
+    
+    const q = query(
+      collection(db, 'labOrders'),
+      where('clinicId', '==', clinicId),
+      where('labId', '==', labId),
+      where('createdAt', '>=', startDate),
+      where('createdAt', '<=', endDate),
+      where('status', '==', 'completed')
+    );
+    
+    const querySnapshot = await getDocs(q);
+    const orders = [];
+    let totalAmount = 0;
+    
+    querySnapshot.forEach((doc) => {
+      const orderData = doc.data();
+      orders.push({ id: doc.id, ...orderData });
+      totalAmount += orderData.amount || 0;
+    });
+    
+    const statement = {
+      clinicId,
+      labId,
+      year,
+      month,
+      orders,
+      totalAmount,
+      createdAt: serverTimestamp()
+    };
+    
+    const statementsRef = collection(db, 'statements');
+    const docRef = await addDoc(statementsRef, statement);
+    
+    return { success: true, statementId: docRef.id, statement };
+  } catch (error) {
+    console.error('Error generating statement:', error);
+    return { success: false, error: error.message };
+  }
+};
+
+// ============ 기공소 관리 ============
+
+// 기공소 목록 조회
+export const getLabs = async () => {
+  try {
+    const querySnapshot = await getDocs(collection(db, 'labs'));
+    const labs = [];
+    querySnapshot.forEach((doc) => {
+      labs.push({ id: doc.id, ...doc.data() });
+    });
+    return { success: true, labs };
+  } catch (error) {
+    console.error('Error getting labs:', error);
+    return { success: false, error: error.message };
+  }
+};
+
+// 기공소 등록
+export const registerLab = async (labData) => {
+  try {
+    const labsRef = collection(db, 'labs');
+    const docRef = await addDoc(labsRef, {
+      ...labData,
+      rating: 0,
+      reviewCount: 0,
+      verified: false,
+      createdAt: serverTimestamp()
+    });
+    return { success: true, labId: docRef.id };
+  } catch (error) {
+    console.error('Error registering lab:', error);
+    return { success: false, error: error.message };
+  }
+};
+
+export default {
+  createLabOrder,
+  getLabOrders,
+  updateOrderStatus,
+  deleteLabOrder,
+  subscribeToLabOrders,
+  generateMonthlyStatement,
+  getLabs,
+  registerLab
 };

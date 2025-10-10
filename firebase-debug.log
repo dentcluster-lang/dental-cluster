@@ -1,0 +1,85 @@
+[debug] [2025-10-10T15:45:04.113Z] ----------------------------------------------------------------------
+[debug] [2025-10-10T15:45:04.115Z] Command:       /usr/local/bin/node /Users/kimseungwoo/.npm-global/bin/firebase deploy --only hosting --debug
+[debug] [2025-10-10T15:45:04.115Z] CLI Version:   14.19.1
+[debug] [2025-10-10T15:45:04.115Z] Platform:      darwin
+[debug] [2025-10-10T15:45:04.115Z] Node Version:  v22.20.0
+[debug] [2025-10-10T15:45:04.116Z] Time:          Sat Oct 11 2025 00:45:04 GMT+0900 (대한민국 표준시)
+[debug] [2025-10-10T15:45:04.116Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2025-10-10T15:45:04.250Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2025-10-10T15:45:04.251Z] > authorizing via signed-in user (dentcluster@gmail.com)
+[debug] [2025-10-10T15:45:04.251Z] [iam] checking project dental-cluster-50c71 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2025-10-10T15:45:04.252Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:04.252Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:04.252Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-cluster-50c71:testIamPermissions [none]
+[debug] [2025-10-10T15:45:04.253Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-cluster-50c71:testIamPermissions x-goog-quota-user=projects/dental-cluster-50c71
+[debug] [2025-10-10T15:45:04.253Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-cluster-50c71:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2025-10-10T15:45:04.527Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-cluster-50c71:testIamPermissions 200
+[debug] [2025-10-10T15:45:04.527Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-cluster-50c71:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2025-10-10T15:45:04.528Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:04.528Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:04.528Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/dental-cluster-50c71 [none]
+[debug] [2025-10-10T15:45:05.058Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/dental-cluster-50c71 200
+[debug] [2025-10-10T15:45:05.058Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/dental-cluster-50c71 {"projectId":"dental-cluster-50c71","projectNumber":"681136146015","displayName":"dental-cluster","name":"projects/dental-cluster-50c71","resources":{"hostingSite":"dental-cluster-50c71"},"state":"ACTIVE","etag":"1_ac94fd6f-0ce7-4b9c-b314-a2040857afae"}
+[info] 
+[info] === Deploying to 'dental-cluster-50c71'...
+[info] 
+[info] i  deploying hosting 
+[debug] [2025-10-10T15:45:05.063Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:05.063Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:05.063Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/versions [none]
+[debug] [2025-10-10T15:45:05.063Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase"}}
+[debug] [2025-10-10T15:45:06.995Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/versions 200
+[debug] [2025-10-10T15:45:06.995Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/versions {"name":"projects/681136146015/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c","status":"CREATED","config":{},"labels":{"deployment-tool":"cli-firebase"}}
+[info] i  hosting[dental-cluster-50c71]: beginning deploy... 
+[info] i  hosting[dental-cluster-50c71]: found 14 files in build 
+[debug] [2025-10-10T15:45:07.013Z] [hosting] uploading with 200 concurrency
+[debug] [2025-10-10T15:45:07.555Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:07.555Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:07.559Z] [hosting] hash cache [YnVpbGQ] stored for 14 files
+[debug] [2025-10-10T15:45:07.559Z] [hosting][hash queue][FINAL] {"max":539,"min":4,"avg":46.42857142857143,"active":0,"complete":14,"success":14,"errored":0,"retried":0,"total":14,"elapsed":544}
+[debug] [2025-10-10T15:45:07.560Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/681136146015/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c:populateFiles [none]
+[debug] [2025-10-10T15:45:07.560Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/681136146015/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c:populateFiles {"files":{"/robots.txt":"391d14b3c2f8c9143a27a28c7399585142228d4d1bdbe2c87ac946de411fa9a2","/manifest.json":"4e1d3adad9ce7e17c0d13fac197f1c27091906f4ecf3909c9f51247bff345118","/asset-manifest.json":"76a89929c9109dcd52e7001e4c98ba4fe0add410edd74bcebc08c4ec2e36d0e3","/index.html":"da58e7862c1fb7ce915c411cd038ca6c8d66c16155289246544fe60a4c3e6e8a","/logo512.png":"2356e0b814e58a349935c8de17226873d615d088a867d591fef48a64c80c9a2f","/static/js/main.28fa5da9.js.LICENSE.txt":"e93e28832a9252ac4d9de7ac7a5431f6c3add7f476094754392c09f4751532de","/logo192.png":"f66564670b5bfe49f3f04a5b63107bae60f4a7736f1d3b83aa0115f7acf45150","/static/css/main.e6c13ad2.css.map":"cc301afafc706597c201efb487db6e60f84d27f49828b760f0c3f3a28f314c28","/favicon.ico":"1463be9bedc82e16f9364eec7a1f5152cbe56229401381eed65c1496cb884407","/static/css/main.e6c13ad2.css":"7dc117daa25a4309dbab4c1304a676f1531a2a3d680260e1107371912f928473","/static/js/453.feb7be9e.chunk.js":"7fd27b1320ca1f8646029ac05ac7ade1cca078414fd2757c76929b56ca337739","/static/js/453.feb7be9e.chunk.js.map":"e93a34a62b37c83e80d695c64bb0775a63db1636db5ad80f3a5bb302a04d4013","/static/js/main.28fa5da9.js":"7acfd98bed134e82f8dba36426faf8a0ffcb1cb6dc526f58f8df07bdfee08e14","/static/js/main.28fa5da9.js.map":"605651f3baa6b4f625bef5285c0c6b78d14e2771cef6e9ae98cd4595e5080565"}}
+[debug] [2025-10-10T15:45:07.957Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/681136146015/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c:populateFiles 200
+[debug] [2025-10-10T15:45:07.957Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/681136146015/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c:populateFiles {"uploadUrl":"https://upload-firebasehosting.googleapis.com/upload/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c/files"}
+[debug] [2025-10-10T15:45:07.957Z] [hosting][populate queue][FINAL] {"max":402,"min":402,"avg":402,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":402}
+[debug] [2025-10-10T15:45:07.958Z] [hosting] uploads queued: 0
+[debug] [2025-10-10T15:45:07.958Z] [hosting][upload queue][FINAL] {"max":0,"min":9999999999,"avg":0,"active":0,"complete":0,"success":0,"errored":0,"retried":0,"total":0,"elapsed":1760111107958}
+[info] i  hosting: upload complete 
+[info] ✔  hosting[dental-cluster-50c71]: file upload complete 
+[debug] [2025-10-10T15:45:07.958Z] [hosting] deploy completed after 958ms
+[debug] [2025-10-10T15:45:07.959Z] [
+  {
+    "config": {
+      "public": "build",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ],
+      "site": "dental-cluster-50c71"
+    },
+    "version": "projects/681136146015/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c"
+  }
+]
+[info] i  hosting[dental-cluster-50c71]: finalizing version... 
+[debug] [2025-10-10T15:45:07.960Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:07.960Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:07.961Z] >>> [apiv2][query] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c updateMask=status%2Cconfig
+[debug] [2025-10-10T15:45:07.961Z] >>> [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c {"status":"FINALIZED","config":{"rewrites":[{"glob":"**","path":"/index.html"}]}}
+[debug] [2025-10-10T15:45:08.468Z] <<< [apiv2][status] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c 200
+[debug] [2025-10-10T15:45:08.468Z] <<< [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c {"name":"projects/681136146015/sites/dental-cluster-50c71/versions/7cd0d1d2538b287c","status":"FINALIZED","config":{"rewrites":[{"glob":"**","path":"/index.html"}]},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2025-10-10T15:45:05.848432Z","createUser":{"email":"dentcluster@gmail.com"},"finalizeTime":"2025-10-10T15:45:08.371078Z","finalizeUser":{"email":"dentcluster@gmail.com"}}
+[debug] [2025-10-10T15:45:08.468Z] [hosting] finalized version for dental-cluster-50c71:[object Object]
+[info] ✔  hosting[dental-cluster-50c71]: version finalized 
+[info] i  hosting[dental-cluster-50c71]: releasing new version... 
+[debug] [2025-10-10T15:45:08.469Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:08.469Z] Checked if tokens are valid: true, expires at: 1760113819371
+[debug] [2025-10-10T15:45:08.469Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/channels/live/releases versionName=projects%2F681136146015%2Fsites%2Fdental-cluster-50c71%2Fversions%2F7cd0d1d2538b287c
+[debug] [2025-10-10T15:45:08.469Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/channels/live/releases {}
+[debug] [2025-10-10T15:45:09.110Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/dental-cluster-50c71/channels/live/releases 200

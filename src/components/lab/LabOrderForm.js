@@ -1,8 +1,7 @@
 import React, { useState, useRef } from 'react';
 import {
   Container, Paper, Grid, TextField, Typography, Button, Box,
-  FormControl, InputLabel, Select, MenuItem, Divider,
-  ToggleButton, ToggleButtonGroup
+  FormControl, InputLabel, Select, MenuItem, Divider, Alert
 } from '@mui/material';
 import { LocalizationProvider, DateTimePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -13,11 +12,15 @@ import SaveIcon from '@mui/icons-material/Save';
 import SendIcon from '@mui/icons-material/Send';
 import { useReactToPrint } from 'react-to-print';
 import ToothChart from './ToothChart';
+import { createLabOrder } from '../../services/database';
+import { auth } from '../../services/firebase';
+import { useNavigate } from 'react-router-dom';
 
-// 메인 폼 컴포넌트
 function LabOrderForm() {
   const printRef = useRef();
+  const navigate = useNavigate();
   const [toothSelections, setToothSelections] = useState([]);
+  const [saveStatus, setSaveStatus] = useState({ show: false, type: '', message: '' });
   const [formData, setFormData] = useState({
     clinicName: '',
     clinicPhone: '',
@@ -67,6 +70,43 @@ function LabOrderForm() {
     setToothSelections(toothSelections.filter(s => s.id !== id));
   };
 
+  const handleSave = async () => {
+    try {
+      const orderData = {
+        ...formData,
+        toothSelections,
+        clinicId: auth.currentUser?.uid,
+        deliveryDate: formData.deliveryDate.toISOString(),
+        status: 'pending'
+      };
+
+      const result = await createLabOrder(orderData);
+      
+      if (result.success) {
+        setSaveStatus({ 
+          show: true, 
+          type: 'success', 
+          message: '의뢰서가 저장되었습니다!' 
+        });
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 2000);
+      } else {
+        setSaveStatus({ 
+          show: true, 
+          type: 'error', 
+          message: '저장 실패: ' + result.error 
+        });
+      }
+    } catch (error) {
+      setSaveStatus({ 
+        show: true, 
+        type: 'error', 
+        message: '저장 중 오류가 발생했습니다.' 
+      });
+    }
+  };
+
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
     documentTitle: `기공의뢰서_${formData.patientName}_${dayjs().format('YYYYMMDD')}`
@@ -88,12 +128,17 @@ function LabOrderForm() {
     <Container maxWidth="lg" sx={{ py: 4 }}>
       <Paper elevation={3} sx={{ p: 4 }}>
         <Typography variant="h4" gutterBottom align="center" color="primary">
-          🦷 덴탈 클러스터 - 기공 의뢰서
+          기공 의뢰서 작성
         </Typography>
+        
+        {saveStatus.show && (
+          <Alert severity={saveStatus.type} sx={{ mb: 2 }}>
+            {saveStatus.message}
+          </Alert>
+        )}
         
         <Divider sx={{ my: 3 }} />
 
-        {/* 치과/기공소 정보 */}
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom color="primary">
             치과 및 기공소 정보
@@ -145,7 +190,6 @@ function LabOrderForm() {
 
         <Divider sx={{ my: 3 }} />
 
-        {/* 환자 정보 */}
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom color="primary">
             환자 정보
@@ -197,7 +241,6 @@ function LabOrderForm() {
 
         <Divider sx={{ my: 3 }} />
 
-        {/* 치아 차트 */}
         <ToothChart 
           toothSelections={toothSelections}
           onToothSelect={handleToothSelect}
@@ -207,7 +250,6 @@ function LabOrderForm() {
 
         <Divider sx={{ my: 3 }} />
 
-        {/* 보철물 상세 정보 */}
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom color="primary">
             보철물 상세 정보
@@ -256,7 +298,6 @@ function LabOrderForm() {
 
         <Divider sx={{ my: 3 }} />
 
-        {/* 특이사항 */}
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom color="primary">
             특이사항
@@ -271,13 +312,13 @@ function LabOrderForm() {
           />
         </Box>
 
-        {/* 액션 버튼 */}
         <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', mt: 4 }}>
           <Button
             variant="contained"
             size="large"
             startIcon={<SaveIcon />}
-            onClick={() => console.log('저장', formData, toothSelections)}
+            onClick={handleSave}
+            disabled={!formData.patientName || !formData.labName}
           >
             저장
           </Button>
@@ -295,14 +336,13 @@ function LabOrderForm() {
             size="large"
             color="success"
             startIcon={<SendIcon />}
-            onClick={() => console.log('전송')}
+            onClick={handleSave}
           >
             기공소 전송
           </Button>
         </Box>
       </Paper>
 
-      {/* 인쇄용 숨김 컴포넌트 */}
       <Box sx={{ display: 'none' }}>
         <LabOrderPrintView ref={printRef} data={formData} toothSelections={toothSelections} />
       </Box>
@@ -310,7 +350,6 @@ function LabOrderForm() {
   );
 }
 
-// 인쇄용 뷰 컴포넌트
 const LabOrderPrintView = React.forwardRef(({data, toothSelections}, ref) => {
   return (
     <Box ref={ref} sx={{ p: 4, backgroundColor: 'white' }}>
