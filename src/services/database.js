@@ -1,8 +1,8 @@
 import {
   collection,
   doc,
-  setDoc,
-  getDoc,
+  // setDoc, //사용하지 않음
+  // getDoc, //사용하지 않음
   getDocs,
   updateDoc,
   deleteDoc,
