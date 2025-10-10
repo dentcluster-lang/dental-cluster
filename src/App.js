@@ -8,11 +8,11 @@ import { auth, db } from './services/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 
 // Layout
-import Layout from './components/Layout';
+import MedicalLayout from './components/Layout';
 
 // Pages
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
+import MedicalDashboard from './pages/Dashboard';
 import Labs from './pages/Labs';
 import Statements from './pages/Statements';
 import Tracking from "./pages/Tracking";
@@ -271,9 +271,9 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={!user ? <Login /> : <Navigate to="/dashboard" />} />
-          <Route path="/" element={user ? <Layout user={userData} /> : <Navigate to="/login" />}>
+          <Route path="/" element={user ? <MedicalLayout user={userData} /> : <Navigate to="/login" />}>
             <Route index element={<Navigate to="/dashboard" />} />
-            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="dashboard" element={<MedicalDashboard />} />
             <Route path="lab-order" element={<StableLabOrderForm />} />
             <Route path="lab-orders" element={<LabOrders />} />
             <Route path="labs" element={<Labs />} />
