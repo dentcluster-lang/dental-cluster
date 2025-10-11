@@ -2,9 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   Container, Paper, Typography, Box, Grid, Stepper, Step, StepLabel,
   StepContent, Card, CardContent, Chip, TextField, InputAdornment,
-  IconButton, Timeline, TimelineItem, TimelineSeparator, TimelineDot,
-  TimelineConnector, TimelineContent, TimelineOppositeContent, Button,
-  Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Divider
+  IconButton, Button, Dialog, DialogTitle, DialogContent, DialogActions, 
+  Avatar, Divider, LinearProgress
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import SearchIcon from '@mui/icons-material/Search';
@@ -29,8 +28,8 @@ const statusConfig = {
   completed: { label: '완료', color: '#4caf50', icon: <CheckCircleIcon /> }
 };
 
-const StatusCard = styled(Card)(({ theme, status }) => ({
-  borderLeft: `4px solid ${statusConfig[status]?.color || '#ccc'}`,
+const StatusCard = styled(Card)(({ theme }) => ({
+  borderLeft: `4px solid #0066cc`,
   marginBottom: theme.spacing(2),
   transition: 'all 0.3s',
   cursor: 'pointer',
@@ -38,11 +37,6 @@ const StatusCard = styled(Card)(({ theme, status }) => ({
     boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
     transform: 'translateY(-2px)'
   }
-}));
-
-const TimelineDotStyled = styled(TimelineDot)(({ status }) => ({
-  backgroundColor: statusConfig[status]?.color || '#ccc',
-  padding: '8px'
 }));
 
 function Tracking() {
@@ -78,7 +72,6 @@ function Tracking() {
 
   const handleStatusUpdate = async (orderId, newStatus) => {
     await updateOrderStatus(orderId, newStatus);
-    // 알림 생성 로직 추가 가능
   };
 
   const getProgressPercentage = (status) => {
@@ -92,49 +85,6 @@ function Tracking() {
     setDialogOpen(true);
   };
 
-  const getTimelineEvents = (order) => {
-    const events = [
-      { 
-        status: 'pending', 
-        time: order.createdAt, 
-        title: '의뢰서 접수',
-        description: '기공소에 의뢰서가 전달되었습니다.'
-      },
-      { 
-        status: 'accepted', 
-        time: order.acceptedAt, 
-        title: '접수 확인',
-        description: '기공소에서 의뢰를 확인했습니다.'
-      },
-      { 
-        status: 'inProgress', 
-        time: order.startedAt, 
-        title: '제작 시작',
-        description: '보철물 제작이 시작되었습니다.'
-      },
-      { 
-        status: 'qualityCheck', 
-        time: order.qualityCheckAt, 
-        title: '품질 검사',
-        description: '제작 완료 후 품질 검사 중입니다.'
-      },
-      { 
-        status: 'shipping', 
-        time: order.shippedAt, 
-        title: '배송 시작',
-        description: '보철물이 배송되었습니다.'
-      },
-      { 
-        status: 'completed', 
-        time: order.completedAt, 
-        title: '완료',
-        description: '보철물이 도착했습니다.'
-      }
-    ];
-
-    return events;
-  };
-
   return (
     <Container maxWidth="xl" sx={{ mt: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 4 }}>
@@ -142,9 +92,7 @@ function Tracking() {
           variant="h4" 
           sx={{ 
             fontWeight: 700,
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
+            color: '#1a1a1a'
           }}
         >
           진행 현황
@@ -157,7 +105,7 @@ function Tracking() {
       </Box>
 
       {/* 검색 바 */}
-      <Paper sx={{ p: 2, mb: 3, borderRadius: 3 }}>
+      <Paper sx={{ p: 2, mb: 3, borderRadius: 2 }}>
         <TextField
           fullWidth
           placeholder="환자명, 차트번호, 기공소명으로 검색..."
@@ -184,13 +132,11 @@ function Tracking() {
       <Grid container spacing={3}>
         {filteredOrders.map((order) => {
           const progress = getProgressPercentage(order.status);
+          const currentStatus = statusConfig[order.status] || statusConfig.pending;
           
           return (
             <Grid item xs={12} md={6} lg={4} key={order.id}>
-              <StatusCard 
-                status={order.status}
-                onClick={() => handleOrderClick(order)}
-              >
+              <StatusCard onClick={() => handleOrderClick(order)}>
                 <CardContent>
                   {/* 헤더 */}
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
@@ -203,10 +149,10 @@ function Tracking() {
                       </Typography>
                     </Box>
                     <Chip
-                      label={statusConfig[order.status]?.label}
+                      label={currentStatus.label}
                       size="small"
                       sx={{ 
-                        bgcolor: statusConfig[order.status]?.color,
+                        bgcolor: currentStatus.color,
                         color: 'white'
                       }}
                     />
@@ -219,22 +165,22 @@ function Tracking() {
                         진행률
                       </Typography>
                       <Typography variant="body2" fontWeight={600}>
-                        {progress}%
+                        {Math.round(progress)}%
                       </Typography>
                     </Box>
-                    <Box sx={{ 
-                      height: 8, 
-                      bgcolor: '#e0e0e0', 
-                      borderRadius: 4,
-                      overflow: 'hidden'
-                    }}>
-                      <Box sx={{ 
-                        width: `${progress}%`, 
-                        height: '100%',
-                        bgcolor: statusConfig[order.status]?.color,
-                        transition: 'width 0.5s ease'
-                      }} />
-                    </Box>
+                    <LinearProgress 
+                      variant="determinate" 
+                      value={progress}
+                      sx={{
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: '#e0e0e0',
+                        '& .MuiLinearProgress-bar': {
+                          backgroundColor: currentStatus.color,
+                          borderRadius: 4
+                        }
+                      }}
+                    />
                   </Box>
 
                   {/* 상세 정보 */}
@@ -244,7 +190,7 @@ function Tracking() {
                         접수일
                       </Typography>
                       <Typography variant="body2">
-                        {dayjs(order.createdAt?.toDate()).format('MM/DD')}
+                        {order.createdAt ? dayjs(order.createdAt.toDate ? order.createdAt.toDate() : order.createdAt).format('MM/DD') : '-'}
                       </Typography>
                     </Grid>
                     <Grid item xs={6}>
@@ -252,7 +198,7 @@ function Tracking() {
                         납품 예정일
                       </Typography>
                       <Typography variant="body2" color={order.urgentOrder ? 'error' : 'textPrimary'}>
-                        {dayjs(order.deliveryDate).format('MM/DD')}
+                        {order.deliveryDate ? dayjs(order.deliveryDate).format('MM/DD') : '-'}
                         {order.urgentOrder && ' (긴급)'}
                       </Typography>
                     </Grid>
@@ -264,7 +210,7 @@ function Tracking() {
                       {order.toothSelections?.slice(0, 2).map((sel, idx) => (
                         <Chip
                           key={idx}
-                          label={`#${sel.teeth?.join(',')}`}
+                          label={`#${sel.teeth?.join(',') || ''}`}
                           size="small"
                           variant="outlined"
                         />
@@ -285,6 +231,15 @@ function Tracking() {
         })}
       </Grid>
 
+      {/* 주문이 없을 때 */}
+      {filteredOrders.length === 0 && (
+        <Box sx={{ textAlign: 'center', py: 8 }}>
+          <Typography variant="h6" color="textSecondary">
+            진행 중인 주문이 없습니다
+          </Typography>
+        </Box>
+      )}
+
       {/* 상세 다이얼로그 */}
       <Dialog 
         open={dialogOpen} 
@@ -295,19 +250,20 @@ function Tracking() {
         <DialogTitle>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="h6">주문 상세 정보</Typography>
-            <Chip
-              label={statusConfig[selectedOrder?.status]?.label}
-              sx={{ 
-                bgcolor: statusConfig[selectedOrder?.status]?.color,
-                color: 'white'
-              }}
-            />
+            {selectedOrder && (
+              <Chip
+                label={statusConfig[selectedOrder.status]?.label || '대기'}
+                sx={{ 
+                  bgcolor: statusConfig[selectedOrder.status]?.color || '#666',
+                  color: 'white'
+                }}
+              />
+            )}
           </Box>
         </DialogTitle>
         <DialogContent>
           {selectedOrder && (
             <>
-              {/* 환자 정보 */}
               <Box sx={{ mb: 3 }}>
                 <Typography variant="subtitle2" fontWeight={600} gutterBottom>
                   환자 정보
@@ -326,37 +282,24 @@ function Tracking() {
 
               <Divider sx={{ my: 2 }} />
 
-              {/* 타임라인 */}
               <Box>
                 <Typography variant="subtitle2" fontWeight={600} gutterBottom>
                   진행 상황
                 </Typography>
-                <Timeline position="alternate">
-                  {getTimelineEvents(selectedOrder).map((event, index) => {
-                    const isCompleted = event.time !== undefined;
-                    return (
-                      <TimelineItem key={index}>
-                        <TimelineOppositeContent color="textSecondary">
-                          {event.time && dayjs(event.time.toDate()).format('MM/DD HH:mm')}
-                        </TimelineOppositeContent>
-                        <TimelineSeparator>
-                          <TimelineDotStyled status={event.status}>
-                            {statusConfig[event.status]?.icon}
-                          </TimelineDotStyled>
-                          {index < 5 && <TimelineConnector />}
-                        </TimelineSeparator>
-                        <TimelineContent>
-                          <Typography variant="subtitle2" fontWeight={isCompleted ? 600 : 400}>
-                            {event.title}
+                <Box sx={{ mt: 2 }}>
+                  <Stepper activeStep={['pending', 'accepted', 'inProgress', 'qualityCheck', 'shipping', 'completed'].indexOf(selectedOrder.status)} orientation="vertical">
+                    {Object.entries(statusConfig).map(([key, config]) => (
+                      <Step key={key}>
+                        <StepLabel>{config.label}</StepLabel>
+                        <StepContent>
+                          <Typography variant="body2">
+                            {key === selectedOrder.status ? '현재 진행 중' : ''}
                           </Typography>
-                          <Typography variant="caption" color="textSecondary">
-                            {event.description}
-                          </Typography>
-                        </TimelineContent>
-                      </TimelineItem>
-                    );
-                  })}
-                </Timeline>
+                        </StepContent>
+                      </Step>
+                    ))}
+                  </Stepper>
+                </Box>
               </Box>
             </>
           )}
@@ -367,11 +310,6 @@ function Tracking() {
             onClick={() => setMessageDialog(true)}
           >
             메시지 보내기
-          </Button>
-          <Button 
-            startIcon={<AttachFileIcon />}
-          >
-            파일 첨부
           </Button>
           <Button onClick={() => setDialogOpen(false)} variant="contained">
             닫기
@@ -401,7 +339,6 @@ function Tracking() {
         <DialogActions>
           <Button onClick={() => setMessageDialog(false)}>취소</Button>
           <Button variant="contained" onClick={() => {
-            // 메시지 전송 로직
             setMessageDialog(false);
             setMessage('');
           }}>
